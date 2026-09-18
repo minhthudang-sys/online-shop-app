@@ -57,7 +57,7 @@ export const Products: CollectionConfig = {
       type: 'text',
       required: true,
     },
-    slugField('name'), // name: 'slug', useAsSlug: 'name', required, unique, indexed, sidebar position
+    slugField({ useAsSlug: 'name' }), // name: 'slug', required, unique, indexed, sidebar position
     {
       name: 'priceInCents',
       type: 'number',
@@ -126,7 +126,7 @@ it defaults `useAsSlug` to `'title'`, so the collection is keyed on `name` and t
 argument must be passed explicitly. It handles uniqueness, indexing, and an
 admin-UI regenerate toggle; do not hand-roll a plain `slug` text field.
 
-- [ ] **Step 2: Create the revalidation hook file referenced above (stub only for this task — full implementation in Task 5)**
+- [ ] **Step 2: Create the revalidation hook file referenced above (final implementation — no other task revisits this file)**
 
 ```ts
 // collections/hooks/revalidateProduct.ts
@@ -903,7 +903,7 @@ export default async function ProductPage({
 
         <button
           type="button"
-          disabled={!product.inStock}
+          disabled
           className="mt-4 border border-brand-ink px-6 py-3 uppercase tracking-widest disabled:opacity-40"
         >
           {product.inStock ? "Buy Now" : "Sold Out"}
@@ -914,10 +914,11 @@ export default async function ProductPage({
 }
 ```
 
-Note: the "Buy Now" button is always `disabled` this phase (Stripe checkout is a
-future phase per the Global Constraints) — the `!product.inStock` condition only
-governs its label, and must be extended (not replaced) with real checkout wiring
-later rather than removed.
+Note: the "Buy Now" button is unconditionally `disabled` this phase regardless of
+stock (Stripe checkout is a future phase per the Global Constraints) — `inStock`
+only governs the button's label text ("Buy Now" vs "Sold Out"), not whether it is
+disabled. A future phase replaces the bare `disabled` with real checkout wiring
+(`disabled={!product.inStock}` once Buy Now actually does something).
 
 - [ ] **Step 5: Run the test to verify it passes**
 
