@@ -1,6 +1,6 @@
 # Phase 3: Stripe Checkout + Webhook-created Orders
 
-Status: awaiting review
+Status: implemented on branch `checkout-phase3`; real sandbox payment and webhook redelivery verified 2026-09-19
 Date: 2026-09-19
 Builds on: Phase 2 storefront (branch `storefront-phase2`; not yet on `master`)
 
@@ -73,9 +73,10 @@ imported from server files (`lib/stripe.ts`, the action, the webhook route).
 ```
 Product page  --<form action=buyNow>{productId}-->  Server Action
    Server Action:
-     1. validate productId (non-empty string)
+     1. validate productId (positive integer)
      2. product = Payload Local API findByID, overrideAccess:false
-     3. not found or !inStock  -> redirect back to the product page (no session)
+     3. unknown or invalid `productId` -> redirect to `/` (there is no product
+        page to return to); sold-out -> redirect to that product's page (no session)
      4. stripe.checkout.sessions.create({
           mode: 'payment',
           line_items: [{ quantity: 1, price_data: {
@@ -103,7 +104,8 @@ Decisions:
 - **`cancel_url` is the product page.** No separate cancel page needed.
 - **`success_url` carries `{CHECKOUT_SESSION_ID}` now**, so the URL contract
   Phase 5 needs already exists. Phase 3's page ignores the parameter.
-- **Errors:** unknown/sold-out product -> redirect to the product page (which
+- **Errors:** unknown or invalid `productId` -> redirect to `/` (there is no
+  product page to return to); sold-out -> redirect to that product's page (which
   already shows the sold-out state). A Stripe API failure is logged and
   re-thrown to Next's default error handling. No custom error UI (YAGNI).
 - **Double-click** may create two Sessions. Harmless: unpaid Sessions expire
@@ -124,7 +126,7 @@ Decisions:
 | `quantity` | number | Always 1 for now. |
 | `amountTotal` | number | Cents, from `session.amount_total` (what was actually charged). |
 | `currency` | text | From `session.currency`. |
-| `customerEmail` | email | From `session.customer_details.email`. |
+| `customerEmail` | text | From `session.customer_details.email`. A snapshot of Stripe's value, deliberately not validated as an email: Payload's email validator can reject addresses Stripe accepts, and a validation failure would lose a paid order. |
 
 Design notes:
 
@@ -140,9 +142,17 @@ Design notes:
 - The webhook is the only writer, using the Local API with
   `overrideAccess: true`. This is the one place bypassing access control is
   intended, and it gets a code comment saying so.
-- `payload-types.ts` is regenerated. Schema rollout follows whatever Phase 2
-  established for the products migration (an explicit checklist item in the
-  implementation plan; dev uses Payload's push).
+- `payload-types.ts` is regenerated. The dev server does not auto-generate it
+  here and the `payload generate:types` CLI crashes on this Node version
+  (`ERR_REQUIRE_ASYNC_MODULE`), so it was generated with a temporary wrapper
+  around Payload's own `generateTypes`. Schema rollout is the hand-run SQL
+  script (Phase 2 approach): apply it BEFORE `Orders` is registered in any
+  running dev server, because Payload's dev-mode push would otherwise create
+  the table without the RLS/revokes.
+- The migration also enables RLS on `orders` and revokes `anon`/`authenticated`
+  grants. The Supabase Data API currently exposes only `graphql_public`
+  (verified 2026-09-19), but new `public` tables inherit full anon grants, so
+  this is defence in depth for customer emails.
 
 ## 7. Webhook: `app/(app)/api/stripe/webhook/route.ts`
 
@@ -160,7 +170,7 @@ session.metadata.productId missing         -> 200   (not a session we created; l
 create order via Local API
   ok                                       -> 200
   ValidationError on stripeSessionId       -> 200   (duplicate delivery, already processed)
-  any other error                          -> 500   (Stripe retries)
+  any other error                          -> 500   (Stripe retries; logged as event id, error name and SQLSTATE only, never PII)
 ```
 
 Idempotency: the **unique index is the guarantee**. A `find` by
@@ -177,6 +187,11 @@ Response-code rationale: 4xx only for requests that fail verification; 200
 for anything valid-but-not-actionable so Stripe stops retrying; 500 only for
 genuine transient failures worth retrying.
 
+Checkout is restricted to `payment_method_types: ['card']`, so
+`payment_status` is always `paid` when `checkout.session.completed` fires.
+Delayed/async payment methods (and the `checkout.session.async_payment_succeeded`
+event) remain out of scope by construction, not by hope.
+
 ## 8. Success page and proxy
 
 - `app/(app)/checkout/success/page.tsx`: static copy, e.g. "Thank you —
@@ -192,8 +207,8 @@ test framework.
 
 **Webhook (API tests, no Stripe network needed).** Payloads are signed
 locally with `stripe.webhooks.generateTestHeaderString` and the test
-`STRIPE_WEBHOOK_SECRET`. Order state is read back through the Payload Local
-API. Test Sessions use unique `cs_test_e2e_<random>` ids and are cleaned up.
+`STRIPE_WEBHOOK_SECRET`. Order state is read back through `pg` directly
+(`tests/helpers/orders-db.ts`), scoped to `cs_test_e2e_` session ids. Test Sessions use unique `cs_test_e2e_<random>` ids and are cleaned up.
 
 - Route reachable and not swallowed by Payload's catch-all (smoke).
 - Missing signature -> 400, no order.
@@ -218,8 +233,8 @@ API. Test Sessions use unique `cs_test_e2e_<random>` ids and are cleaned up.
 **Access control.** Anonymous REST `POST /api/orders` -> denied; anonymous
 `GET /api/orders` -> denied.
 
-**Manual end-to-end (once).** `stripe listen --forward-to
-localhost:3000/api/stripe/webhook`, pay with `4242 4242 4242 4242`, confirm
+**Manual end-to-end (once).** `stripe listen --events checkout.session.completed
+--forward-to localhost:3000/api/stripe/webhook`, pay with `4242 4242 4242 4242`, confirm
 one paid order in `/admin`, then `stripe events resend` and confirm still one.
 
 ## 10. Acceptance criteria
@@ -254,22 +269,46 @@ one paid order in `/admin`, then `stripe events resend` and confirm still one.
    domain, or a protection bypass for that path).
 4. **Payload catch-all vs webhook route.** Believed fine from the docs;
    the smoke test is the proof.
-5. **Schema rollout for `orders`** must follow the Phase 2 approach for
-   products; confirm in the plan.
+5. **Schema rollout for `orders`.** The hand-run SQL in
+   `scripts/2026-09-19-create-orders-table.sql` (Phase 2 approach); applied and
+   verified.
+   Fresh-database bootstrap order (the hand-run scripts are deltas on top of
+   tables Payload originally created): (1) let Payload create the base schema
+   (dev-mode push against the empty database), (2) run
+   `scripts/2026-09-19-migrate-products-schema.sql`, (3) run
+   `scripts/2026-09-19-create-orders-table.sql`, (4) re-run
+   `scripts/check-public-schema-grants.sql` and the `orders` RLS/grants check.
+   Adopting Payload migrations is the longer-term fix once the CLI/Node issue
+   above is resolved.
+   Step (1) must run at the Phase 2 config, i.e. before `Orders` is registered;
+   otherwise push creates the final schema and both scripts fail with
+   "already exists".
 6. **Currency** stays USD (`lib/format.ts`, product field description); the
    Checkout Session uses the same constant so display and charge cannot
    diverge. Multi-currency is out of scope.
+7. **Build environment.** `lib/stripe.ts` throws at import when
+   `STRIPE_SECRET_KEY` is unset, and `next build` imports route modules while
+   collecting page data, so the env vars must exist in the Vercel BUILD
+   environment, not only at runtime.
+8. **Preview deployments.** Preview URLs share one `SITE_URL` and receive no
+   webhooks (the dashboard endpoint targets one URL), so a payment made on a
+   preview never produces an order. Acceptable for a prototype; only
+   production has a webhook endpoint.
 
 ## 12. Files
 
-- Create: `lib/stripe.ts`, `app/actions/checkout.ts` (or colocated with the
-  product page), `collections/Orders.ts`,
+- Create: `lib/stripe.ts`, `lib/orders.ts`, `collections/Orders.ts`,
+  `app/(app)/products/[slug]/actions.ts` (the `buyNow` Server Action),
   `app/(app)/api/stripe/webhook/route.ts`,
-  `app/(app)/checkout/success/page.tsx`, `tests/webhook.spec.ts`,
-  `tests/checkout.spec.ts`.
+  `app/(app)/checkout/success/page.tsx`,
+  `scripts/2026-09-19-create-orders-table.sql`, `tests/webhook.spec.ts`,
+  `tests/checkout.spec.ts`, `tests/orders-access.spec.ts`,
+  `tests/helpers/orders-db.ts`, `tests/helpers/stripe-events.ts`.
 - Modify: `app/(app)/products/[slug]/page.tsx` (wire the Buy Now form),
   `payload.config.ts` (register `Orders`), `payload-types.ts` (regenerate),
-  `proxy.ts` (exempt `/checkout`), `package.json` (`stripe`),
+  `proxy.ts` (exempt `/checkout`), `lib/format.ts`, `lib/products.ts`
+  (`getProductById`), `playwright.config.ts`, `tests/product-detail.spec.ts`,
+  `package.json` / `package-lock.json` (`stripe`, `pg`, `@types/pg`),
   `.env.local` / Vercel env (new vars).
-- Untouched: `collections/Products.ts`, `lib/products.ts`, Supabase auth
-  pages, `app/(payload)/*`.
+- Untouched: `collections/Products.ts`, Supabase auth pages,
+  `app/(payload)/*`.

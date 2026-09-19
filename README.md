@@ -98,6 +98,18 @@ If you wish to just develop locally and not deploy to Vercel, [follow the steps 
 
 > Check out [the docs for Local Development](https://supabase.com/docs/guides/getting-started/local-development) to also run Supabase locally.
 
+## Stripe Checkout (sandbox)
+
+Checkout uses Stripe's sandbox. Set three server-only variables in `.env.local` and in Vercel (including the build environment):
+
+- `STRIPE_SECRET_KEY`: the sandbox secret key
+- `STRIPE_WEBHOOK_SECRET`: the signing secret of the webhook endpoint
+- `SITE_URL`: the public origin, e.g. `http://localhost:3000`
+
+Orders are created only by the signature-verified webhook. Locally, forward events with `stripe listen --events checkout.session.completed --forward-to localhost:3000/api/stripe/webhook`; the `whsec_` it prints is your local `STRIPE_WEBHOOK_SECRET`. A webhook endpoint registered in the Stripe dashboard has its own, different secret.
+
+Before the first run against a database, apply `scripts/2026-09-19-create-orders-table.sql` (see spec section 11, item 5, for the fresh-database order).
+
 ## Feedback and issues
 
 Please file feedback and issues over on the [Supabase GitHub org](https://github.com/supabase/supabase/issues/new/choose).

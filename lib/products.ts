@@ -1,4 +1,4 @@
-import { getPayload } from 'payload'
+import { getPayload, NotFound } from 'payload'
 import config from '@payload-config'
 import type { Product } from '@/payload-types'
 
@@ -26,4 +26,28 @@ export async function getProductBySlug(slug: string): Promise<Product | null> {
     limit: 1,
   })
   return result.docs[0] ?? null
+}
+
+export async function getProductById(id: number): Promise<Product | null> {
+  const payload = await getPayload({ config })
+  try {
+    return await payload.findByID({
+      collection: 'products',
+      id,
+      overrideAccess: false,
+      depth: 0,
+    })
+  } catch (error) {
+    // findByID throws NotFound for an unknown id. Anything else is a real
+    // failure: log it (never the message, which may carry query params) and
+    // still fail closed.
+    if (!(error instanceof NotFound)) {
+      const err = error as { name?: string; code?: string; cause?: { code?: string } }
+      console.error('getProductById failed for id', id, {
+        name: err?.name,
+        code: err?.code ?? err?.cause?.code,
+      })
+    }
+    return null
+  }
 }
