@@ -66,6 +66,18 @@ test('a verified paid checkout.session.completed creates one paid order', async 
   expect(order?.customer_email).toBe('buyer@example.com')
 })
 
+test("a paid session whose email Payload's email validator would reject still creates the order", async ({ request }) => {
+  const id = track(newSessionId())
+  const response = await request.post(
+    URL,
+    signedRequest(buildCheckoutCompletedEvent({ id, email: 'josé@example.com' })),
+  )
+  expect(response.status()).toBe(200)
+  expect((await response.json()).result).toBe('created')
+  expect(await countOrders(id)).toBe(1)
+  expect((await getOrder(id))?.customer_email).toBe('josé@example.com')
+})
+
 test('the same event delivered twice creates exactly one order', async ({ request }) => {
   const id = track(newSessionId())
   const event = buildCheckoutCompletedEvent({ id })

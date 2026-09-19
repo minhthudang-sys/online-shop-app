@@ -50,6 +50,8 @@ export const Orders: CollectionConfig = {
       admin: { readOnly: true, description: 'Cents, as charged by Stripe' },
     },
     { name: 'currency', type: 'text', required: true, admin: readOnly },
-    { name: 'customerEmail', type: 'email', admin: readOnly },
+    // Snapshot of Stripe's value, deliberately not validated as an email: a
+    // validation failure would lose an order the customer has already paid for.
+    { name: 'customerEmail', type: 'text', admin: readOnly },
   ],
 }
