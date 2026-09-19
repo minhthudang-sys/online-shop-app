@@ -40,7 +40,7 @@ export function ProductPanel({
     <section
       id={product.slug ?? undefined}
       aria-labelledby={titleId}
-      className="grid min-h-dvh snap-start md:grid-cols-2"
+      className="grid min-h-dvh md:grid-cols-2"
     >
       {/* Left half: tint composition + image */}
       <div

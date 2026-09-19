@@ -67,20 +67,13 @@
   }
 }
 
-/* Snap scrolling for /shop: pure CSS, desktop only, off for reduced motion. */
-@media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
-  html:has([data-snap-root]) {
-    scroll-snap-type: y proximity;
-  }
-}
-
 @media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;
   }
 
   /* Progressive enhancement: browsers without scroll-driven animations
-     simply show the boxes. Scoped to /shop (the snap root): a single product
+     simply show the boxes. Scoped to /shop (the data-snap-root): a single product
      page must never start with boxes hidden below the fold. */
   @supports (animation-timeline: view()) {
     @keyframes box-in {

@@ -16,7 +16,7 @@ export default function AboutPage() {
         </div>
 
         {/* Right half: scrolls */}
-        <div className="flex flex-col gap-10 px-5 py-16 md:col-start-2 md:px-10 md:pt-28">
+        <div className="flex flex-col gap-10 px-5 py-16 md:col-start-2 md:min-h-dvh md:justify-between md:px-10 md:pb-16 md:pt-28">
           <section aria-labelledby="story">
             <h2 id="story" className="mb-6 font-serif text-4xl italic md:text-5xl">
               {c.story.title}

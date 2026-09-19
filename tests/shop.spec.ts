@@ -39,13 +39,14 @@ test('dot navigator links jump to a panel', async ({ page, isMobile }) => {
   await expect(page).toHaveURL(new RegExp(`#${SOLD_OUT}$`))
 })
 
-test('desktop snap scrolling is on, and off for reduced motion', async ({ page, isMobile }) => {
-  test.skip(isMobile, 'snap is desktop only')
+test('wheel scrolling does not snap back to the top', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'wheel scrolling is desktop only')
   await page.goto('/shop')
-  const snap = () => page.evaluate(() => getComputedStyle(document.documentElement).scrollSnapType)
-  expect(await snap()).toContain('y')
-  await page.emulateMedia({ reducedMotion: 'reduce' })
-  expect(await snap()).toBe('none')
+  await page.mouse.move(700, 450)
+  await page.mouse.wheel(0, 120)
+  await expect.poll(() => page.evaluate(() => Math.round(scrollY))).toBe(120)
+  await page.waitForTimeout(500)
+  expect(await page.evaluate(() => Math.round(scrollY))).toBe(120)
 })
 
 test('panel names link to their product page and are keyboard reachable', async ({ page }) => {
