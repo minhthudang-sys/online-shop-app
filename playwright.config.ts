@@ -3,7 +3,8 @@ import { loadEnvConfig } from '@next/env'
 
 // Playwright does not read .env.local on its own; the tests need DATABASE_URL
 // (to inspect orders) and STRIPE_WEBHOOK_SECRET (to sign test webhooks).
-loadEnvConfig(process.cwd())
+// `true` = development mode, so a future .env.production* is never read by the tests.
+loadEnvConfig(process.cwd(), true)
 
 export default defineConfig({
   testDir: './tests',

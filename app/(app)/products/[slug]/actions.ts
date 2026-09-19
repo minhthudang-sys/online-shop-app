@@ -22,6 +22,8 @@ export async function buyNow(formData: FormData): Promise<void> {
 
   const session = await stripe.checkout.sessions.create({
     mode: 'payment',
+    // Card only, so payment_status is always 'paid' at checkout.session.completed (delayed payment methods are out of scope).
+    payment_method_types: ['card'],
     line_items: [
       {
         quantity: 1,
