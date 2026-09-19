@@ -44,7 +44,9 @@ export function ProductDots({ items }: { items: { slug: string; name: string }[]
           // Never write the hash at the very top: it would fight a
           // /shop#slug deep link that the browser has not scrolled to yet.
           if (window.scrollY >= 8) {
-            history.replaceState(null, "", `#${entry.target.id}`);
+            // Keep history.state: Next stores its router state there, and
+            // wiping it stops a Server Action redirect (Buy Now) from leaving.
+            history.replaceState(history.state, "", `#${entry.target.id}`);
           }
         }
       },

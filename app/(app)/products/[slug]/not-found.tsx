@@ -1,18 +1,19 @@
-import Link from "next/link";
+import { Box } from "@/components/box";
+import { SiteHeader } from "@/components/site-header";
 
 export default function ProductNotFound() {
   return (
-    <main className="min-h-screen bg-brand-cream text-brand-ink">
-      <div className="mx-auto flex max-w-md flex-col items-center gap-4 px-5 py-24 text-center">
-        <Link href="/">
-          <img src="/logo.svg" alt="TWOGATHER" className="h-10 w-auto" />
-        </Link>
-        <h1 className="font-serif text-2xl italic">
-          We couldn&apos;t find that coffee.
-        </h1>
-        <p>
-          The product you&apos;re looking for may have sold out or moved.
-        </p>
+    <main className="min-h-dvh bg-brand-cream text-brand-ink">
+      <SiteHeader />
+      <div className="mx-auto max-w-xl px-5 pb-24 pt-24">
+        <Box className="px-6 py-8 text-center md:px-10">
+          <h1 className="font-serif text-3xl italic">
+            We couldn&apos;t find that coffee.
+          </h1>
+          <p className="mt-4">
+            The product you&apos;re looking for may have sold out or moved.
+          </p>
+        </Box>
       </div>
     </main>
   );
