@@ -1,58 +1,36 @@
-import { DeployButton } from "@/components/deploy-button";
-import { EnvVarWarning } from "@/components/env-var-warning";
-import { AuthButton } from "@/components/auth-button";
-import { Hero } from "@/components/hero";
-import { ThemeSwitcher } from "@/components/theme-switcher";
-import { ConnectSupabaseSteps } from "@/components/tutorial/connect-supabase-steps";
-import { SignUpUserSteps } from "@/components/tutorial/sign-up-user-steps";
-import { hasEnvVars } from "@/lib/utils";
-import Link from "next/link";
-import { Suspense } from "react";
+import { getProducts } from "@/lib/products";
+import { ProductGrid } from "@/components/product-grid";
 
-export default function Home() {
+export default async function Home() {
+  const products = await getProducts();
+
   return (
-    <main className="min-h-screen flex flex-col items-center">
-      <div className="flex-1 w-full flex flex-col gap-20 items-center">
-        <nav className="w-full flex justify-center border-b border-b-foreground/10 h-16">
-          <div className="w-full max-w-5xl flex justify-between items-center p-3 px-5 text-sm">
-            <div className="flex gap-5 items-center font-semibold">
-              <Link href={"/"}>Next.js Supabase Starter</Link>
-              <div className="flex items-center gap-2">
-                <DeployButton />
-              </div>
-            </div>
-            {!hasEnvVars ? (
-              <EnvVarWarning />
-            ) : (
-              <Suspense>
-                <AuthButton />
-              </Suspense>
-            )}
-          </div>
-        </nav>
-        <div className="flex-1 flex flex-col gap-20 max-w-5xl p-5">
-          <Hero />
-          <main className="flex-1 flex flex-col gap-6 px-4">
-            <h2 className="font-medium text-xl mb-4">Next steps</h2>
-            {hasEnvVars ? <SignUpUserSteps /> : <ConnectSupabaseSteps />}
-          </main>
-        </div>
+    <main className="mx-auto flex max-w-5xl flex-col gap-16 bg-brand-cream px-5 py-16 text-brand-ink">
+      <header className="flex flex-col items-center gap-6 text-center">
+        <img src="/logo.svg" alt="TWOGATHER" className="h-24 w-auto" />
+        <p className="max-w-md font-serif text-xl italic">
+          Good coffee brings us together.
+        </p>
+      </header>
 
-        <footer className="w-full flex items-center justify-center border-t mx-auto text-center text-xs gap-8 py-16">
-          <p>
-            Powered by{" "}
-            <a
-              href="https://supabase.com/?utm_source=create-next-app&utm_medium=template&utm_term=nextjs"
-              target="_blank"
-              className="font-bold hover:underline"
-              rel="noreferrer"
-            >
-              Supabase
-            </a>
-          </p>
-          <ThemeSwitcher />
-        </footer>
-      </div>
+      <section aria-label="Products">
+        <ProductGrid products={products} />
+      </section>
+
+      <section className="max-w-2xl self-center text-center">
+        <h2 className="mb-2 text-sm uppercase tracking-widest">
+          What is a drip bag?
+        </h2>
+        <p>
+          Each single-serve drip bag hangs straight over your cup, filters
+          slowly, and gives you a full pour-over without the equipment —
+          specialty coffee, brewed anywhere.
+        </p>
+      </section>
+
+      <footer className="flex justify-center border-t border-brand-ink/10 pt-8 text-xs uppercase tracking-widest">
+        TWOGATHER
+      </footer>
     </main>
   );
 }
