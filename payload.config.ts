@@ -1,5 +1,6 @@
 import { postgresAdapter } from '@payloadcms/db-postgres'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
+import { vercelBlobStorage } from '@payloadcms/storage-vercel-blob'
 import path from 'path'
 import { buildConfig } from 'payload'
 import { fileURLToPath } from 'url'
@@ -31,5 +32,19 @@ export default buildConfig({
     },
   }),
   sharp,
-  plugins: [],
+  plugins: [
+    vercelBlobStorage({
+      collections: {
+        media: {
+          // Serves files directly from *.public.blob.vercel-storage.com instead of
+          // proxying through Payload's access-controlled /api/media/file/... route.
+          // This bypasses Payload's access control for file URLs entirely, regardless
+          // of the Media collection's own read access rules. Safe only because
+          // Media's read access is already fully public (see collections/Media.ts).
+          disablePayloadAccessControl: true,
+        },
+      },
+      token: process.env.BLOB_READ_WRITE_TOKEN,
+    }),
+  ],
 })

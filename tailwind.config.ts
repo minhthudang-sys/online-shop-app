@@ -51,6 +51,10 @@ export default {
           "4": "hsl(var(--chart-4))",
           "5": "hsl(var(--chart-5))",
         },
+        brand: {
+          ink: "#371E0F",
+          cream: "#F7F2EA",
+        },
       },
       borderRadius: {
         lg: "var(--radius)",
