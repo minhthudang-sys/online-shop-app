@@ -15,8 +15,9 @@ export const config = {
      * - images - .svg, .png, .jpg, .jpeg, .gif, .webp
      * - admin (Payload admin panel, has its own auth)
      * - api (Payload REST/GraphQL API, has its own auth)
+     * - products (public storefront product pages — no auth required)
      * Feel free to modify this pattern to include more paths.
      */
-    "/((?!_next/static|_next/image|favicon.ico|admin|api|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
+    "/((?!_next/static|_next/image|favicon.ico|admin|api|products|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
   ],
 };
