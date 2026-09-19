@@ -39,7 +39,7 @@ export function SiteHeader({ active }: { active?: Active }) {
           <NavLinks active={active} />
         </nav>
         <details className="relative md:hidden">
-          <summary className="inline-block cursor-pointer list-none border border-brand-ink px-4 py-2 text-xs uppercase tracking-widest">
+          <summary className="inline-block cursor-pointer list-none border border-brand-ink px-4 py-2 text-xs uppercase tracking-widest focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-ink [&::-webkit-details-marker]:hidden">
             Menu
           </summary>
           <nav
