@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test'
 
 const DRIP = 'house-blend--drip-coffee'
-const SOLD_OUT = 'testing-sold-out-product'
+const SOLD_OUT = 'ethiopia--coffee-beans'
 
 test('shop shows CMS products as panels, not hard-coded data', async ({ page }) => {
   await page.goto('/shop')
@@ -27,7 +27,7 @@ test('/shop#slug deep link brings that panel into view', async ({ page }) => {
 test('dot navigator links jump to a panel', async ({ page, isMobile }) => {
   test.skip(isMobile, 'dot navigator is desktop only')
   await page.goto('/shop')
-  await page.getByRole('link', { name: 'Testing Sold Out Product', exact: true }).first().click()
+  await page.getByRole('link', { name: 'Ethiopia — Coffee Beans', exact: true }).first().click()
   await expect(page).toHaveURL(new RegExp(`#${SOLD_OUT}$`))
 })
 

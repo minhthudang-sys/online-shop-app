@@ -21,6 +21,6 @@ test('an unknown slug renders a not-found state', async ({ page }) => {
 })
 
 test('sold-out product detail page disables the buy control', async ({ page }) => {
-  await page.goto('/products/testing-sold-out-product')
+  await page.goto('/products/ethiopia--coffee-beans')
   await expect(page.getByRole('button', { name: /sold out/i })).toBeDisabled()
 })
