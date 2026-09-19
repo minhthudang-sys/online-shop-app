@@ -56,6 +56,9 @@ export default {
           cream: "#F7F2EA",
         },
       },
+      fontFamily: {
+        serif: ["var(--font-serif)", "serif"],
+      },
       borderRadius: {
         lg: "var(--radius)",
         md: "calc(var(--radius) - 2px)",
