@@ -11,7 +11,7 @@ test('product detail page shows CMS data for a known slug', async ({ page }) => 
   await expect(page.getByText('Chocolate Truffle, Dark Cherry')).toBeVisible()
   await expect(
     page.getByRole('button', { name: /buy now/i })
-  ).toBeDisabled()
+  ).toBeEnabled()
 })
 
 test('an unknown slug renders a not-found state', async ({ page }) => {

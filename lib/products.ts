@@ -27,3 +27,18 @@ export async function getProductBySlug(slug: string): Promise<Product | null> {
   })
   return result.docs[0] ?? null
 }
+
+export async function getProductById(id: number): Promise<Product | null> {
+  const payload = await getPayload({ config })
+  try {
+    return await payload.findByID({
+      collection: 'products',
+      id,
+      overrideAccess: false,
+      depth: 0,
+    })
+  } catch {
+    // findByID throws NotFound for an unknown id.
+    return null
+  }
+}

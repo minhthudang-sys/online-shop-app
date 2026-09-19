@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { getProductBySlug } from "@/lib/products";
 import { formatPrice } from "@/lib/format";
+import { buyNow } from "./actions";
 
 const PROCESS_LABELS: Record<string, string> = {
   washed: "Washed",
@@ -91,13 +92,16 @@ export default async function ProductPage({
 
           <p className="normal-case tracking-normal">{product.description}</p>
 
-          <button
-            type="button"
-            disabled
-            className="mt-4 border border-brand-ink px-6 py-3 uppercase tracking-widest disabled:opacity-40"
-          >
-            {product.inStock ? "Buy Now" : "Sold Out"}
-          </button>
+          <form action={buyNow} className="mt-4">
+            <input type="hidden" name="productId" value={product.id} />
+            <button
+              type="submit"
+              disabled={!product.inStock}
+              className="border border-brand-ink px-6 py-3 uppercase tracking-widest disabled:opacity-40"
+            >
+              {product.inStock ? "Buy Now" : "Sold Out"}
+            </button>
+          </form>
         </div>
       </div>
     </main>
