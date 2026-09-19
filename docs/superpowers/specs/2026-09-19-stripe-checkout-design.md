@@ -75,7 +75,8 @@ Product page  --<form action=buyNow>{productId}-->  Server Action
    Server Action:
      1. validate productId (non-empty string)
      2. product = Payload Local API findByID, overrideAccess:false
-     3. not found or !inStock  -> redirect back to the product page (no session)
+     3. unknown or invalid `productId` -> redirect to `/` (there is no product
+        page to return to); sold-out -> redirect to that product's page (no session)
      4. stripe.checkout.sessions.create({
           mode: 'payment',
           line_items: [{ quantity: 1, price_data: {
@@ -103,7 +104,8 @@ Decisions:
 - **`cancel_url` is the product page.** No separate cancel page needed.
 - **`success_url` carries `{CHECKOUT_SESSION_ID}` now**, so the URL contract
   Phase 5 needs already exists. Phase 3's page ignores the parameter.
-- **Errors:** unknown/sold-out product -> redirect to the product page (which
+- **Errors:** unknown or invalid `productId` -> redirect to `/` (there is no
+  product page to return to); sold-out -> redirect to that product's page (which
   already shows the sold-out state). A Stripe API failure is logged and
   re-thrown to Next's default error handling. No custom error UI (YAGNI).
 - **Double-click** may create two Sessions. Harmless: unpaid Sessions expire
@@ -143,6 +145,10 @@ Design notes:
 - `payload-types.ts` is regenerated. Schema rollout follows whatever Phase 2
   established for the products migration (an explicit checklist item in the
   implementation plan; dev uses Payload's push).
+- The migration also enables RLS on `orders` and revokes `anon`/`authenticated`
+  grants. The Supabase Data API currently exposes only `graphql_public`
+  (verified 2026-09-19), but new `public` tables inherit full anon grants, so
+  this is defence in depth for customer emails.
 
 ## 7. Webhook: `app/(app)/api/stripe/webhook/route.ts`
 
@@ -254,8 +260,9 @@ one paid order in `/admin`, then `stripe events resend` and confirm still one.
    domain, or a protection bypass for that path).
 4. **Payload catch-all vs webhook route.** Believed fine from the docs;
    the smoke test is the proof.
-5. **Schema rollout for `orders`** must follow the Phase 2 approach for
-   products; confirm in the plan.
+5. **Schema rollout for `orders`.** Schema rollout is the hand-run SQL in
+   `scripts/2026-09-19-create-orders-table.sql` (Phase 2 approach); applied and
+   verified.
 6. **Currency** stays USD (`lib/format.ts`, product field description); the
    Checkout Session uses the same constant so display and charge cannot
    diverge. Multi-currency is out of scope.
