@@ -126,7 +126,7 @@ Decisions:
 | `quantity` | number | Always 1 for now. |
 | `amountTotal` | number | Cents, from `session.amount_total` (what was actually charged). |
 | `currency` | text | From `session.currency`. |
-| `customerEmail` | email | From `session.customer_details.email`. |
+| `customerEmail` | text | From `session.customer_details.email`. A snapshot of Stripe's value, deliberately not validated as an email: Payload's email validator can reject addresses Stripe accepts, and a validation failure would lose a paid order. |
 
 Design notes:
 
@@ -170,7 +170,7 @@ session.metadata.productId missing         -> 200   (not a session we created; l
 create order via Local API
   ok                                       -> 200
   ValidationError on stripeSessionId       -> 200   (duplicate delivery, already processed)
-  any other error                          -> 500   (Stripe retries)
+  any other error                          -> 500   (Stripe retries; logged as event id, error name and SQLSTATE only, never PII)
 ```
 
 Idempotency: the **unique index is the guarantee**. A `find` by
@@ -233,8 +233,8 @@ locally with `stripe.webhooks.generateTestHeaderString` and the test
 **Access control.** Anonymous REST `POST /api/orders` -> denied; anonymous
 `GET /api/orders` -> denied.
 
-**Manual end-to-end (once).** `stripe listen --forward-to
-localhost:3000/api/stripe/webhook`, pay with `4242 4242 4242 4242`, confirm
+**Manual end-to-end (once).** `stripe listen --events checkout.session.completed
+--forward-to localhost:3000/api/stripe/webhook`, pay with `4242 4242 4242 4242`, confirm
 one paid order in `/admin`, then `stripe events resend` and confirm still one.
 
 ## 10. Acceptance criteria
@@ -280,6 +280,9 @@ one paid order in `/admin`, then `stripe events resend` and confirm still one.
    `scripts/check-public-schema-grants.sql` and the `orders` RLS/grants check.
    Adopting Payload migrations is the longer-term fix once the CLI/Node issue
    above is resolved.
+   Step (1) must run at the Phase 2 config, i.e. before `Orders` is registered;
+   otherwise push creates the final schema and both scripts fail with
+   "already exists".
 6. **Currency** stays USD (`lib/format.ts`, product field description); the
    Checkout Session uses the same constant so display and charge cannot
    diverge. Multi-currency is out of scope.

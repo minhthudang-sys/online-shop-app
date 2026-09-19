@@ -4,6 +4,10 @@
 -- products migration: Payload's dev push is an interactive wizard).
 -- Types/index names mirror what Payload/Drizzle generate for products.
 
+-- One transaction: a failure partway (psql -f autocommits each statement
+-- otherwise) must not leave orders created without RLS and revokes.
+begin;
+
 create type public.enum_orders_status as enum ('paid');
 
 create table public.orders (
@@ -42,3 +46,5 @@ create index payload_locked_documents_rels_orders_id_idx
 alter table public.orders enable row level security;
 revoke all on public.orders from anon, authenticated;
 revoke all on sequence public.orders_id_seq from anon, authenticated;
+
+commit;
