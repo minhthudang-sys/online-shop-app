@@ -16,3 +16,11 @@ test('homepage shows products from Payload, not hard-coded data', async ({ page 
   const productImage = productLink.getByRole('img')
   await expect(productImage).toBeVisible()
 })
+
+test('sold-out product shows a sold-out state on the grid', async ({ page }) => {
+  await page.goto('/')
+  // exact:true because the sold-out product's own name ("Testing Sold Out
+  // Product") contains "Sold Out" as a case-insensitive substring, which
+  // would otherwise ambiguously match both the badge and the heading.
+  await expect(page.getByText('Sold out', { exact: true })).toBeVisible()
+})

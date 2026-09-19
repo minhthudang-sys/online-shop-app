@@ -19,3 +19,8 @@ test('an unknown slug renders a not-found state', async ({ page }) => {
   expect(response?.status()).toBe(404)
   await expect(page.getByText(/couldn.?t find that coffee/i)).toBeVisible()
 })
+
+test('sold-out product detail page disables the buy control', async ({ page }) => {
+  await page.goto('/products/testing-sold-out-product')
+  await expect(page.getByRole('button', { name: /sold out/i })).toBeDisabled()
+})
