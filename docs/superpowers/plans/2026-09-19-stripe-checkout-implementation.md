@@ -1092,7 +1092,7 @@ Expected: `no secrets committed` (the tests use only the short placeholder `whse
 - [ ] **Step 4: Real end-to-end payment (manual, sandbox)**
 
 1. Terminal A: `npm run dev`.
-2. Terminal B: `stripe listen --forward-to localhost:3000/api/stripe/webhook`. Confirm the `whsec_` it prints matches the one in `.env.local` (compare prefix and length only; if it differs, update `.env.local` and restart Terminal A).
+2. Terminal B: `stripe listen --events checkout.session.completed --forward-to localhost:3000/api/stripe/webhook` (the installed Stripe CLI refuses to start without an events flag). Confirm the `whsec_` it prints matches the one in `.env.local` (compare prefix and length only; if it differs, update `.env.local` and restart Terminal A).
 3. Browser: open `/products/house-blend--drip-coffee`, click **Buy Now**, pay with `4242 4242 4242 4242`, any future expiry, any CVC.
 4. Expected: redirect to `/checkout/success` showing "Thank you / confirming your payment"; Terminal B shows `checkout.session.completed` → `[200]`.
 5. `/admin` → **Orders**: exactly one order, status `paid`, amount `1490`, currency `usd`, product name and buyer email correct.
