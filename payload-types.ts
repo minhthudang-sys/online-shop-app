@@ -173,10 +173,7 @@ export interface Product {
   slug: string;
   priceInCents: number;
   description: string;
-  image: {
-    relationTo: 'media';
-    value: string | Media;
-  };
+  image: string | Media;
   origin?: string | null;
   tastingNotes?: string | null;
   process?: ('washed' | 'natural' | 'honey' | 'other') | null;
@@ -184,7 +181,6 @@ export interface Product {
   inStock: boolean;
   updatedAt: string;
   createdAt: string;
-  collection: 'products';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
