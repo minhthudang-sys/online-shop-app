@@ -44,8 +44,11 @@ export function ProductDots({ items }: { items: { slug: string; name: string }[]
           // Never write the hash at the very top: it would fight a
           // /shop#slug deep link that the browser has not scrolled to yet.
           if (window.scrollY >= 8) {
-            // Keep history.state: Next stores its router state there, and
-            // wiping it stops a Server Action redirect (Buy Now) from leaving.
+            // Pass history.state, not null. Next patches replaceState: with null
+            // it re-copies its router state and dispatches ACTION_RESTORE, which
+            // during an in-flight Server Action swallowed Buy Now's external
+            // redirect; state carrying `__NA` hits the patch's early return.
+            // Relies on a Next internal (checked in 16.3.4 app-router.js).
             history.replaceState(history.state, "", `#${entry.target.id}`);
           }
         }
@@ -62,7 +65,7 @@ export function ProductDots({ items }: { items: { slug: string; name: string }[]
   return (
     <nav
       aria-label="Products"
-      className="fixed left-3 top-1/2 z-40 hidden -translate-y-1/2 flex-col gap-3 md:flex"
+      className="fixed left-3 top-1/2 z-40 hidden -translate-y-1/2 flex-col border border-brand-ink bg-brand-cream p-1 md:flex"
     >
       {items.map(({ slug, name }) => (
         <a
@@ -70,11 +73,16 @@ export function ProductDots({ items }: { items: { slug: string; name: string }[]
           href={`#${slug}`}
           aria-label={name}
           aria-current={active === slug ? "true" : undefined}
-          className={cn(
-            "block h-3 w-3 border border-brand-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-ink",
-            active === slug ? "bg-brand-ink" : "bg-brand-cream",
-          )}
-        />
+          className="flex h-6 w-6 items-center justify-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-ink"
+        >
+          <span
+            aria-hidden
+            className={cn(
+              "block h-3 w-3 border border-brand-ink",
+              active === slug ? "bg-brand-ink" : "bg-brand-cream",
+            )}
+          />
+        </a>
       ))}
     </nav>
   );

@@ -13,21 +13,23 @@ export default async function ShopPage() {
   );
 
   return (
-    <main data-snap-root className="bg-brand-cream text-brand-ink">
+    <>
       <SiteHeader active="shop" />
-      <h1 className="sr-only">Shop</h1>
-      {products.length === 0 ? (
-        <p className="mx-auto max-w-md px-5 pb-24 pt-32 text-center">
-          No products are available right now — check back soon.
-        </p>
-      ) : (
-        <>
-          <ProductDots items={products.map((p) => ({ slug: p.slug, name: p.name }))} />
-          {products.map((product, index) => (
-            <ProductPanel key={product.id} product={product} index={index} as="h2" />
-          ))}
-        </>
-      )}
-    </main>
+      <main data-snap-root className="bg-brand-cream text-brand-ink">
+        <h1 className="sr-only">Shop</h1>
+        {products.length === 0 ? (
+          <p className="mx-auto max-w-md px-5 pb-24 pt-32 text-center">
+            No products are available right now — check back soon.
+          </p>
+        ) : (
+          <>
+            <ProductDots items={products.map((p) => ({ slug: p.slug, name: p.name }))} />
+            {products.map((product, index) => (
+              <ProductPanel key={product.id} product={product} index={index} as="h2" />
+            ))}
+          </>
+        )}
+      </main>
+    </>
   );
 }

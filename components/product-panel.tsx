@@ -60,6 +60,7 @@ export function ProductPanel({
                 alt={image.alt ?? product.name}
                 fill
                 sizes="(min-width: 768px) 50vw, 100vw"
+                priority={index === 0}
                 className="object-contain drop-shadow-[0_20px_30px_rgba(55,30,15,0.35)]"
               />
             ) : null}

@@ -57,12 +57,18 @@ test('panel names link to their product page and are keyboard reachable', async 
   await expect(page).toHaveURL(new RegExp(`/products/${DRIP}$`))
 })
 
+// Creates a real Checkout Session in the Stripe sandbox (needs STRIPE_SECRET_KEY and SITE_URL).
 test('Buy Now on a panel reaches Stripe even though scrolling to it rewrites the URL hash', async ({ page }) => {
   await page.goto('/shop')
-  await page.waitForLoadState('networkidle') // wait for hydration: the Server Action path differs from a plain form POST
-  // The click scrolls the panel into view and the dot navigator rewrites the
-  // hash meanwhile; that must not swallow the Server Action redirect.
-  await page.locator(`[id="${DRIP}"]`).getByRole('button', { name: 'Buy Now' }).click()
+  // The hash following the last panel proves the page hydrated and that the
+  // dot navigator's history.replaceState is live.
+  await page.locator(`[id="${SOLD_OUT}"]`).scrollIntoViewIfNeeded()
+  await expect(page).toHaveURL(new RegExp(`#${SOLD_OUT}$`))
+  // Clicking scrolls the drip panel into view, so the hash is rewritten again
+  // while the Server Action is in flight; that must not swallow the redirect.
+  const buy = page.locator(`[id="${DRIP}"]`).getByRole('button', { name: 'Buy Now' })
+  await expect(buy).toBeEnabled()
+  await buy.click()
   await page.waitForURL(/checkout\.stripe\.com/, { timeout: 30_000 })
   await expect(page.getByText('$14.90').first()).toBeVisible()
 })

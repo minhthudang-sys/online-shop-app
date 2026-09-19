@@ -80,7 +80,8 @@
   }
 
   /* Progressive enhancement: browsers without scroll-driven animations
-     simply show the boxes. */
+     simply show the boxes. Scoped to /shop (the snap root): a single product
+     page must never start with boxes hidden below the fold. */
   @supports (animation-timeline: view()) {
     @keyframes box-in {
       from {
@@ -92,7 +93,7 @@
         transform: none;
       }
     }
-    .box-reveal {
+    [data-snap-root] .box-reveal {
       animation: box-in linear both;
       animation-timeline: view();
       animation-range: entry 0% entry 60%;

@@ -6,6 +6,8 @@ for (const path of ['/', '/shop', '/about']) {
   test(`${path} is usable on a mobile viewport without horizontal scroll`, async ({ page }) => {
     await page.goto(path)
     await expect(page.getByRole('heading').first()).toBeAttached()
+    // /shop's only heading up front is sr-only: wait for a real panel to render.
+    if (path === '/shop') await expect(page.locator('main section').first()).toBeVisible()
     const overflowX = await page.evaluate(
       () => document.documentElement.scrollWidth - window.innerWidth,
     )
