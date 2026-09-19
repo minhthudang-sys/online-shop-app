@@ -31,7 +31,6 @@ export function ProductPanel({
 
   const stats = [
     { label: "Origin", value: product.origin },
-    { label: "Process", value: product.process ? PROCESS_LABELS[product.process] ?? product.process : null },
     { label: "Roast", value: product.roastLevel ? ROAST_LEVEL_LABELS[product.roastLevel] ?? product.roastLevel : null },
     { label: "Tasting notes", value: product.tastingNotes },
   ].filter((s): s is { label: string; value: string } => Boolean(s.value));
@@ -102,7 +101,7 @@ export function ProductPanel({
             <p>{product.description}</p>
           </Box>
           {stats.length > 0 ? (
-            <dl className="-mt-px grid grid-cols-2 md:grid-cols-4">
+            <dl className="-mt-px grid grid-cols-2 md:grid-cols-3">
               {stats.map(({ label, value }) => (
                 <Box key={label} className="box-reveal -ml-px -mt-px px-4 py-3 first:ml-0">
                   <dt className="text-xs uppercase tracking-widest">{label}</dt>

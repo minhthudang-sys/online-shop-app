@@ -25,13 +25,14 @@ Captured 2026-09-19 at ~1456px. Mobile was **not** inspected.
 | Tea store | fullpage.js snap-scroll, one full-screen section per product. 50/50 split: colour-block composition + product image left; outlined boxes right (category tag, name, description, three stat boxes, weight) and a footer bar with price and add-to-cart. URL hash updates per section (`#slug`). Dot navigator on the left. |
 | About | Fixed left half (solid colour, "About us"), right half scrolls: sticky headings, outlined value boxes, vision box, photo. |
 
-Patterns adopted: outlined touching/overlapping boxes, split screen, snap
-scroll with hash sync, dot navigator, inverted nav over dark panels, filled
+Patterns adopted: outlined touching/overlapping boxes, split screen,
+full-screen product panels, dot navigator, inverted nav over dark panels, filled
 CTA as the only solid element, footer price bar.
 
 Patterns dropped: custom cursor, slot-machine price digit roll (a11y cost, no
 value), page-load overlay (optional, out of scope), fullpage.js itself
-(commercial licence; CSS scroll-snap does the job).
+(commercial licence), scroll snapping and per-scroll URL hash sync (see the
+amendment in section 7.3).
 
 ## 3. Current state (as found on `master`)
 
@@ -64,7 +65,7 @@ value), page-load overlay (optional, out of scope), fullpage.js itself
    tokens.
 2. **Type: oversized serif italic** for headlines and product names, tracked
    caps for box labels and nav, sans (Geist) for body.
-3. **Routes: both.** New `/shop` snap-scroll page listing every product, and
+3. **Routes: both.** New `/shop` full-screen-panel page listing every product, and
    `/products/[slug]` retained as the canonical, indexable, testable page.
    Both render the same `ProductPanel` component.
 4. **Landing: single screen, no product grid.** CTA to `/shop`.
@@ -139,19 +140,19 @@ into a `<details>` menu (no JavaScript).
 - Stays `force-dynamic` only if it still reads CMS data; a static landing
   needs no Payload read.
 
-### 6.3 `/shop` Snap page
+### 6.3 `/shop` page
 
 - One `ProductPanel` per product from `getProducts()`, each `id={slug}`.
-- Scroll container uses CSS `scroll-snap-type: y proximity` on desktop
-  (proximity, not mandatory: avoids trapping keyboard/zoomed users when a
-  panel is taller than the viewport). No snap below the `md` breakpoint.
+- Plain document scroll, no scroll snapping: `scroll-snap-type: y proximity` on
+  full-screen panels snapped every wheel tick back to the top (see 7.3).
 - Panels are `min-h-dvh`; the scheme alternates by index (even: cream text
   panel right / ink-tint composition left; odd: inverted).
 - Dot navigator (fixed, left): one link per product, `href="#slug"`,
   `aria-label` = product name, `aria-current="true"` for the active panel.
-- Hash sync: a small client component with `IntersectionObserver` updating
-  `history.replaceState` with `#slug` as panels become active. Loading
-  `/shop#slug` scrolls to that panel natively.
+- No hash sync while scrolling. The dot links are native `href="#slug"`
+  anchors (instant jump, and they set the hash); `/shop#slug` deep links scroll
+  natively. A small client component only tracks the active dot with an
+  `IntersectionObserver`.
 - Empty catalogue: the existing "No products are available right now" message
   in a single box.
 - Page has one visually-hidden `<h1>` ("Shop"); panel names are `<h2>`.
@@ -215,25 +216,31 @@ ink at 35% opacity (not black), staying inside the two-colour palette.
 
 ### 7.3 Other
 
-`SiteHeader`, `Box`, `BuyButton`, and `ProductDots` (dot navigator **and**
-hash sync in one client component). `ProductDots` is the only client
-component on the redesigned pages. Snap scrolling is pure CSS
-(`html:has([data-snap-root])`), so it needs no JavaScript and can be turned
-off with a media query.
+`SiteHeader`, `Box`, `BuyButton`, and `ProductDots` (dot navigator with
+active-dot tracking). `ProductDots` is the only client component on the
+redesigned pages.
+
+**Amendment (post-implementation):** scroll snapping and the on-scroll
+`history.replaceState` hash sync were removed. Proximity snap on 100dvh panels
+made wheel scrolling unusable, and the hash sync needed workarounds (a
+deep-link jump, a click-tracking flag and a Next-internal `replaceState`
+detail) that put the Buy Now redirect at risk. Global `scroll-behavior:
+smooth` was removed with them. The product `Process` value is shown once, in
+the tag box, not repeated as a stat.
 
 ## 8. Motion, mobile, accessibility
 
 - **Motion:** box reveal on panel entry (opacity + 8px translate, ~250ms),
   filled-CTA hover inversion, nav box fill. All wrapped in
-  `prefers-reduced-motion: no-preference`; with reduced motion, no snap
-  smoothing, no reveal, instant states.
+  `prefers-reduced-motion: no-preference`; with reduced motion, no
+  reveal, instant states.
 - **Mobile (designed here, not copied):** below `md`, panels stack (image on
-  top, boxes below), no scroll snapping, header collapses to a menu button,
+  top, boxes below), header collapses to a menu button,
   hash links still work. Bennett's mobile behaviour was not inspected.
 - **Accessibility:** minimum 12px text for nav/labels (Bennett uses ~11.5px,
   not copied); visible focus rings on all boxes/links (`ring` token);
   every dot link and image has an accessible name; keyboard users can reach
-  every panel without snap trapping; ink on cream contrast is well above AA.
+  every panel; ink on cream contrast is well above AA.
   Run the `web-design-guidelines` review before merge.
 
 ## 9. Routing / proxy changes
@@ -257,8 +264,7 @@ Update, don't just delete:
   link to `/products/<slug>` and dot-nav `#slug` focus/scroll.
 - `product-detail.spec.ts`: unchanged assertions must still pass (CMS data,
   disabled "Buy Now", 404, sold-out).
-- New: `/shop#<slug>` deep link scrolls the matching panel into view; hash
-  updates while scrolling; `/about` and `/shop` are reachable while logged
+- New: `/shop#<slug>` deep link scrolls the matching panel into view; `/about` and `/shop` are reachable while logged
   out (proxy exemption).
 
 ## 11. Interaction with Phase 3
@@ -312,10 +318,10 @@ Remaining: replace the About placeholder copy before launch.
 - `/` is a single non-scrolling screen on desktop with an h1 and a CTA to
   `/shop`.
 - `/shop` renders every CMS product as a panel, deep links (`/shop#slug`)
-  work, the hash updates on scroll, and no product data is hard-coded.
+  work, and no product data is hard-coded.
 - `/products/[slug]` keeps 404, sold-out and disabled-Buy behaviour.
 - `/about`, `/shop`, `/` are reachable without logging in.
-- Reduced-motion users get no snap smoothing or reveal animation.
+- Reduced-motion users get no reveal animation.
 - Mobile layout works at iPhone 13 width for all four pages.
 - Playwright suite passes (updated as in section 10); TypeScript and
   `next build` clean; `web-design-guidelines` review has no unresolved

@@ -15,7 +15,7 @@ export default async function ShopPage() {
   return (
     <>
       <SiteHeader active="shop" />
-      <main data-snap-root className="bg-brand-cream text-brand-ink">
+      <main data-reveal-root className="bg-brand-cream text-brand-ink">
         <h1 className="sr-only">Shop</h1>
         {products.length === 0 ? (
           <p className="mx-auto max-w-md px-5 pb-24 pt-32 text-center">

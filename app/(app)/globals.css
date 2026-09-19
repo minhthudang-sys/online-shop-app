@@ -68,12 +68,8 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  html {
-    scroll-behavior: smooth;
-  }
-
   /* Progressive enhancement: browsers without scroll-driven animations
-     simply show the boxes. Scoped to /shop (the data-snap-root): a single product
+     simply show the boxes. Scoped to /shop (the data-reveal-root): a single product
      page must never start with boxes hidden below the fold. */
   @supports (animation-timeline: view()) {
     @keyframes box-in {
@@ -86,7 +82,7 @@
         transform: none;
       }
     }
-    [data-snap-root] .box-reveal {
+    [data-reveal-root] .box-reveal {
       animation: box-in linear both;
       animation-timeline: view();
       animation-range: entry 0% entry 60%;

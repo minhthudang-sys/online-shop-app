@@ -24,14 +24,6 @@ test('/shop#slug deep link brings that panel into view', async ({ page }) => {
   await expect(page.locator(`[id="${SOLD_OUT}"]`)).toBeInViewport()
 })
 
-test('the URL hash follows the panel in view while scrolling', async ({ page }) => {
-  await page.goto('/shop')
-  const ids = await page.locator('main section[id]').evaluateAll((els) => els.map((e) => e.id))
-  expect(ids.length).toBeGreaterThan(1)
-  await page.locator(`[id="${ids[1]}"]`).scrollIntoViewIfNeeded()
-  await expect(page).toHaveURL(new RegExp(`#${ids[1]}$`))
-})
-
 test('dot navigator links jump to a panel', async ({ page, isMobile }) => {
   test.skip(isMobile, 'dot navigator is desktop only')
   await page.goto('/shop')
@@ -59,14 +51,8 @@ test('panel names link to their product page and are keyboard reachable', async 
 })
 
 // Creates a real Checkout Session in the Stripe sandbox (needs STRIPE_SECRET_KEY and SITE_URL).
-test('Buy Now on a panel reaches Stripe even though scrolling to it rewrites the URL hash', async ({ page }) => {
+test('Buy Now on a panel reaches Stripe', async ({ page }) => {
   await page.goto('/shop')
-  // The hash following the last panel proves the page hydrated and that the
-  // dot navigator's history.replaceState is live.
-  await page.locator(`[id="${SOLD_OUT}"]`).scrollIntoViewIfNeeded()
-  await expect(page).toHaveURL(new RegExp(`#${SOLD_OUT}$`))
-  // Clicking scrolls the drip panel into view, so the hash is rewritten again
-  // while the Server Action is in flight; that must not swallow the redirect.
   const buy = page.locator(`[id="${DRIP}"]`).getByRole('button', { name: 'Buy Now' })
   await expect(buy).toBeEnabled()
   await buy.click()
