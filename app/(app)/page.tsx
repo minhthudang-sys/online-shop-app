@@ -17,14 +17,14 @@ export default function Home() {
                 Good coffee brings us together.
               </h1>
             </Box>
-            <div className="mt-[-1px] flex flex-col md:flex-row md:items-start">
+            <div className="mt-[-1px] flex flex-col md:flex-row md:items-stretch">
               <Box className="px-5 py-4 md:ml-[15%] md:w-72">
                 <p>
                   Each single-serve drip bag hangs straight over your cup and
                   filters slowly.
                 </p>
               </Box>
-              <Box className="px-5 py-4 md:-ml-px md:mt-6 md:w-72">
+              <Box className="px-5 py-4 md:-ml-px md:w-72">
                 <p>
                   A full pour-over without the equipment — specialty coffee,
                   brewed anywhere.
