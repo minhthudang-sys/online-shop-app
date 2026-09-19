@@ -3,6 +3,8 @@ import type Stripe from 'stripe'
 import { stripe } from '@/lib/stripe'
 import { recordPaidOrder } from '@/lib/orders'
 
+export const runtime = 'nodejs'
+
 export async function POST(request: Request) {
   const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET
   if (!webhookSecret) {
@@ -35,7 +37,13 @@ export async function POST(request: Request) {
     return NextResponse.json({ received: true, result })
   } catch (error) {
     // 500 makes Stripe retry, which is right for transient failures.
-    console.error('Failed to record order for event', event.id, error)
+    // Log only safe fields: a Drizzle query error's message and params carry
+    // the customer's email.
+    const err = error as { name?: string; code?: string; cause?: { code?: string } }
+    console.error('Failed to record order for event', event.id, {
+      name: err?.name,
+      code: err?.code ?? err?.cause?.code,
+    })
     return NextResponse.json({ error: 'Failed to record order' }, { status: 500 })
   }
 }

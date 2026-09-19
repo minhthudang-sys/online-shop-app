@@ -17,7 +17,7 @@ export async function buyNow(formData: FormData): Promise<void> {
   if (!product) redirect('/')
   if (!product.inStock) redirect(`/products/${product.slug}`)
 
-  const siteUrl = process.env.SITE_URL
+  const siteUrl = process.env.SITE_URL?.replace(/\/+$/, '')
   if (!siteUrl) throw new Error('SITE_URL is not set')
 
   const session = await stripe.checkout.sessions.create({
