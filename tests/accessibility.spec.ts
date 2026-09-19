@@ -8,8 +8,9 @@ test('homepage has a single top-level heading and accessible images/links', asyn
   // `main` in development and omits entirely from production builds.
   const content = page.locator('main')
 
-  const headings = content.getByRole('heading')
-  await expect(headings.first()).toBeVisible()
+  const h1s = content.getByRole('heading', { level: 1 })
+  await expect(h1s).toHaveCount(1)
+  await expect(h1s.first()).toBeVisible()
 
   const images = await content.getByRole('img').all()
   for (const image of images) {

@@ -1,13 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { Product } from "@/payload-types";
-
-function formatPrice(cents: number) {
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
-  }).format(cents / 100);
-}
+import { formatPrice } from "@/lib/format";
 
 export function ProductCard({ product }: { product: Product }) {
   const image = typeof product.image === "object" ? product.image : null;

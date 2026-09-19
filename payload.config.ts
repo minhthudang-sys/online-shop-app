@@ -36,6 +36,11 @@ export default buildConfig({
     vercelBlobStorage({
       collections: {
         media: {
+          // Serves files directly from *.public.blob.vercel-storage.com instead of
+          // proxying through Payload's access-controlled /api/media/file/... route.
+          // This bypasses Payload's access control for file URLs entirely, regardless
+          // of the Media collection's own read access rules. Safe only because
+          // Media's read access is already fully public (see collections/Media.ts).
           disablePayloadAccessControl: true,
         },
       },
