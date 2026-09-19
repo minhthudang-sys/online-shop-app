@@ -9,8 +9,6 @@ type Overrides = {
   id?: string
   type?: string
   payment_status?: 'paid' | 'unpaid'
-  amount_total?: number
-  currency?: string
   email?: string | null
   metadata?: Record<string, string>
 }
@@ -25,8 +23,8 @@ export function buildCheckoutCompletedEvent(overrides: Overrides = {}) {
         id: overrides.id ?? newSessionId(),
         object: 'checkout.session',
         payment_status: overrides.payment_status ?? 'paid',
-        amount_total: overrides.amount_total ?? 1490,
-        currency: overrides.currency ?? 'usd',
+        amount_total: 1490,
+        currency: 'usd',
         customer_details: {
           email: overrides.email === undefined ? 'buyer@example.com' : overrides.email,
         },

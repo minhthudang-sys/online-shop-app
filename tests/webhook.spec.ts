@@ -101,6 +101,10 @@ test('concurrent deliveries of the same event still create exactly one order', a
   )
 
   for (const response of responses) expect(response.status()).toBe(200)
+  // The unique index lets exactly one insert win.
+  const results = await Promise.all(responses.map(async (r) => (await r.json()).result))
+  expect(results.filter((r) => r === 'created')).toHaveLength(1)
+  expect(results.filter((r) => r === 'duplicate')).toHaveLength(4)
   expect(await countOrders(id)).toBe(1)
 })
 
@@ -133,5 +137,6 @@ test('an unrelated event type is acknowledged but creates no order', async ({ re
     signedRequest(buildCheckoutCompletedEvent({ id, type: 'payment_intent.created' })),
   )
   expect(response.status()).toBe(200)
+  expect((await response.json()).result).toBe('ignored')
   expect(await countOrders(id)).toBe(0)
 })

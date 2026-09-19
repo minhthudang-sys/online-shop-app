@@ -42,10 +42,15 @@ test('a sold-out product cannot start Checkout even with the button re-enabled',
     (r) => r.request().method() === 'POST' && r.url().includes('testing-sold-out-product'),
   )
   await button.click()
-  await actionResponse
+  const response = await actionResponse
 
+  // Next applies a Server Action redirect client-side only after the response
+  // arrives, so assert on the action's own redirect header ("<url>;<type>")
+  // rather than on the browser URL, which has not navigated yet.
+  const redirectTarget = (response.headers()['x-action-redirect'] ?? '').split(';')[0]
+  expect(redirectTarget).toBe('/products/testing-sold-out-product')
+  expect(redirectTarget).not.toContain('stripe')
   await expect(page).toHaveURL(/\/products\/testing-sold-out-product$/)
-  expect(page.url()).not.toContain('stripe.com')
 })
 
 test('the success page is neutral, reachable while logged out, and creates no order', async ({ page }) => {
