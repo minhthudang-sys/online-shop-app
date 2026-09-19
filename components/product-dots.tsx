@@ -13,6 +13,17 @@ export function ProductDots({ items }: { items: { slug: string; name: string }[]
       .map((i) => document.getElementById(i.slug))
       .filter((el): el is HTMLElement => el !== null);
 
+    // /shop#slug deep link: the browser's own load-time fragment scroll is
+    // smooth (html scroll-behavior) and is sometimes skipped or aborted, which
+    // leaves the page at the top. Jump there instantly if it did not land.
+    const target = window.location.hash.slice(1);
+    if (items.some((i) => i.slug === target)) {
+      const el = document.getElementById(target);
+      if (el && Math.abs(el.getBoundingClientRect().top) > 4) {
+        el.scrollIntoView({ block: "start", behavior: "instant" });
+      }
+    }
+
     // Once the visitor follows a link to another page (e.g. a panel name via
     // keyboard: focusing it scrolls, then Enter), stop writing the hash. A
     // late replaceState would otherwise overwrite the pending navigation.
