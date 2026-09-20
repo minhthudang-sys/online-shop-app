@@ -1,121 +1,175 @@
-<a href="https://demo-nextjs-with-supabase.vercel.app/">
-  <img alt="Next.js and Supabase Starter Kit - the fastest way to build apps with Next.js and Supabase" src="https://demo-nextjs-with-supabase.vercel.app/opengraph-image.png">
-  <h1 align="center">Next.js and Supabase Starter Kit</h1>
-</a>
+# TWOGATHER: Coffee Drip Bag Shop
 
-<p align="center">
- The fastest way to build apps with Next.js and Supabase
-</p>
+A small online shop for a coffee drip bag brand, built for the Turing College
+sprint project **"Ship Your Own Online Shop"**.
 
-<p align="center">
-  <a href="#features"><strong>Features</strong></a> ·
-  <a href="#demo"><strong>Demo</strong></a> ·
-  <a href="#deploy-to-vercel"><strong>Deploy to Vercel</strong></a> ·
-  <a href="#clone-and-run-locally"><strong>Clone and run locally</strong></a> ·
-  <a href="#feedback-and-issues"><strong>Feedback and issues</strong></a>
-  <a href="#more-supabase-examples"><strong>More Examples</strong></a>
-</p>
-<br/>
+- **Live shop:** https://online-shop-app-khaki.vercel.app
+- **Admin panel:** https://online-shop-app-khaki.vercel.app/admin (an admin login for the reviewer is supplied with the submission notes, not in this repo)
 
-## Features
+**What it sells:** coffee for the TWOGATHER brand: a drip-bag coffee and
+whole-bean coffees (three products at the time of writing). Customers browse a small catalogue and pay through Stripe's
+hosted Checkout. The owner manages the catalogue in a Payload CMS admin panel,
+and changes go live without touching code or redeploying. Payments run in
+**Stripe's sandbox only** (test keys): no real card is ever charged.
 
-- Works across the entire [Next.js](https://nextjs.org) stack
-  - App Router
-  - Pages Router
-  - Proxy
-  - Client
-  - Server
-  - It just works!
-- supabase-ssr. A package to configure Supabase Auth to use cookies
-- Password-based authentication block installed via the [Supabase UI Library](https://supabase.com/ui/docs/nextjs/password-based-auth)
-- Styling with [Tailwind CSS](https://tailwindcss.com)
-- Components with [shadcn/ui](https://ui.shadcn.com/)
-- Optional deployment with [Supabase Vercel Integration and Vercel deploy](#deploy-your-own)
-  - Environment variables automatically assigned to Vercel project
+See [REFLECTION.md](REFLECTION.md) for the evidence screenshots in context and
+how the project was built.
 
-## Demo
+## How the owner edits content
 
-You can view a fully working demo at [demo-nextjs-with-supabase.vercel.app](https://demo-nextjs-with-supabase.vercel.app/).
+1. Open `/admin` and log in. The first user created on an empty database
+   becomes the admin.
+2. Open **Products**. Edit any field (name, price in cents, description,
+   origin, tasting notes, process, roast, image) and press **Save**. The change
+   shows on `/shop` and the product page straight away, with no redeploy.
+3. To add a product, use **Create New**, fill in the name, price, description
+   and upload a photo. To retire one, untick **In Stock**: the shop shows
+   *Sold out* and Checkout refuses it.
+4. **Orders** lists paid orders. It is read-only: orders appear only when
+   Stripe's verified webhook records them.
 
-## Deploy to Vercel
+Prices are stored in whole cents (`1490` is $14.90) and always in USD.
 
-Vercel deployment will guide you through creating a Supabase account and project.
+## Task requirements and where to verify them
 
-After installation of the Supabase integration, all relevant environment variables will be assigned to the project so the deployment is fully functioning.
+| Requirement | How it is met | Evidence |
+|---|---|---|
+| Shop described in CLAUDE.md | Top of [CLAUDE.md](CLAUDE.md), plus the rules it must keep satisfying | n/a |
+| Payload skills and Stripe plugin installed | Payload skills in `.claude/skills/payload` (locked in `skills-lock.json`); Stripe plugin `stripe@claude-plugins-official` enabled in Claude Code. Both were installed on 16 Sep, before the first Payload code (18 Sep) and Stripe code (19 Sep) | n/a |
+| Owner-editable catalogue | Payload `products` collection: name, price, description, uploaded image (plus origin, tasting notes, process, roast, stock status). Public read; only a logged-in admin can create, edit or delete | [admin edit](docs/evidence/1_CMS-edit-admin-view.png), [before](docs/evidence/1_CMS-edit-product-page-before.png), [after](docs/evidence/1_CMS-edit-product-page-after.png) |
+| Stripe Checkout, success and decline tested | Hosted Checkout in the sandbox. `4242 4242 4242 4242` completes; `4000 0000 0000 0002` is declined by Stripe and creates no order | [success card](docs/evidence/2_Stripe-checkout-sucess-card-details.png), [thank-you page](docs/evidence/2_Stripe-checkout-sucess-thank-you-page.png), [decline](docs/evidence/2_Stripe-checkout-decline.png) |
+| Paid only on a verified webhook | The order is created by `/api/stripe/webhook` after the Stripe signature is verified. The success page is static and never claims payment | [order in admin](docs/evidence/2_Stripe-checkout-sucess-order-admin-view.png), [Stripe delivery, 200](docs/evidence/4_Stripe-webhook-delivery-200.png) |
+| Live on Vercel, secrets out of the repo | Deployed to Vercel. Database URL and Stripe keys are Vercel environment variables (Sensitive); `.env.local` is gitignored and no secret is in git history | [Vercel env vars](docs/evidence/3_Vercel-environment-variables.png) |
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fvercel%2Fnext.js%2Ftree%2Fcanary%2Fexamples%2Fwith-supabase&project-name=nextjs-with-supabase&repository-name=nextjs-with-supabase&demo-title=nextjs-with-supabase&demo-description=This+starter+configures+Supabase+Auth+to+use+cookies%2C+making+the+user%27s+session+available+throughout+the+entire+Next.js+app+-+Client+Components%2C+Server+Components%2C+Route+Handlers%2C+Server+Actions+and+Middleware.&demo-url=https%3A%2F%2Fdemo-nextjs-with-supabase.vercel.app%2F&external-id=https%3A%2F%2Fgithub.com%2Fvercel%2Fnext.js%2Ftree%2Fcanary%2Fexamples%2Fwith-supabase&demo-image=https%3A%2F%2Fdemo-nextjs-with-supabase.vercel.app%2Fopengraph-image.png)
+In the success screenshots the order's Stripe session ID
+(`cs_test_a1ChyMg…EDQtM`) is the same in the thank-you page URL and in the
+Orders list, tying that order to that payment.
 
-The above will also clone the Starter kit to your GitHub, you can clone that locally and develop locally.
+### Optional tasks completed
 
-If you wish to just develop locally and not deploy to Vercel, [follow the steps below](#clone-and-run-locally).
+- **Sold-out state from the admin panel (easy).** Untick "In Stock" on a
+  product: the public site shows *Sold out* with a disabled button, and the
+  checkout server action also refuses that product.
+- **Orders collection in Payload (medium).** Each paid order is a row in
+  `orders`, readable by admins only. Nobody can create or edit an order through
+  the API or the admin UI; only the verified webhook writes them.
 
-## Clone and run locally
+## How a payment works
 
-1. You'll first need a Supabase project which can be made [via the Supabase dashboard](https://database.new)
+1. **Buy Now** submits only the product ID to a server action (`buyNow`). The
+   price and name are re-read from Payload on the server, never from the
+   browser. A sold-out product is refused.
+2. The action creates a card-only Stripe Checkout Session and redirects the
+   customer to Stripe's hosted page.
+3. On success Stripe sends the customer to `/checkout/success`. That page is
+   static: it reads no query parameters or database and only says the payment
+   is being confirmed.
+4. Separately, Stripe calls `POST /api/stripe/webhook` with
+   `checkout.session.completed`. The route verifies the signature against the
+   raw request body (`stripe.webhooks.constructEvent`), requires
+   `payment_status === 'paid'`, and only then writes the order. A unique index
+   on the Stripe session ID makes retries and duplicate deliveries safe.
+5. A declined card never leaves Stripe's page, so no completion event is sent
+   and no order exists.
 
-2. Create a Next.js app using the Supabase Starter template npx command
+## Access rules
 
-   ```bash
-   npx create-next-app --example with-supabase with-supabase-app
-   ```
+| Collection | Read | Create / update | Delete |
+|---|---|---|---|
+| `products` | anyone | logged-in admin | logged-in admin |
+| `media` | anyone (public product images) | logged-in admin | logged-in admin |
+| `orders` | logged-in admin | nobody (webhook writes via the Local API) | logged-in admin |
 
-   ```bash
-   yarn create next-app --example with-supabase with-supabase-app
-   ```
+## Tech stack
 
-   ```bash
-   pnpm create next-app --example with-supabase with-supabase-app
-   ```
+Next.js 16 (App Router), Payload CMS 3 inside the Next.js app, Supabase
+Postgres (database only), Vercel Blob (uploaded product images), Stripe
+Checkout (sandbox), Tailwind CSS, Playwright tests, deployed on Vercel.
 
-3. Use `cd` to change into the app's directory
+## Environment variables
 
-   ```bash
-   cd with-supabase-app
-   ```
+Names only. Never commit values. Set them in `.env.local` locally and in Vercel
+(Production; the Stripe variables must also exist at build time, because the
+build imports the Stripe client).
 
-4. Rename `.env.example` to `.env.local` and update the following:
+| Variable | Purpose | Where the value comes from |
+|---|---|---|
+| `DATABASE_URL` | Postgres connection string used by Payload | Supabase dashboard → your project → **Connect** → direct or session-pooler connection string |
+| `PAYLOAD_SECRET` | Payload's signing secret | Generate any long random string, e.g. `openssl rand -hex 32` |
+| `STRIPE_SECRET_KEY` | Stripe sandbox secret key (`sk_test_…`) | Stripe dashboard, in your **sandbox** → Developers → API keys |
+| `STRIPE_WEBHOOK_SECRET` | Signing secret (`whsec_…`) of the webhook endpoint | Locally: printed by `stripe listen` (below). Production: the endpoint's signing secret in the Stripe sandbox (Workbench → Webhooks) |
+| `SITE_URL` | Public origin, no trailing slash, used for Checkout redirect URLs | `http://localhost:3000` locally; the live shop URL in Vercel |
+| `BLOB_READ_WRITE_TOKEN` | Vercel Blob token for image uploads | Vercel dashboard → Storage → your Blob store (created there and connected to the project) |
+| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Used only by the starter's session proxy | Supabase dashboard → Project Settings → API |
 
-  ```env
-  NEXT_PUBLIC_SUPABASE_URL=[INSERT SUPABASE PROJECT URL]
-  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=[INSERT SUPABASE PROJECT API PUBLISHABLE OR ANON KEY]
-  ```
-  > [!NOTE]
-  > This example uses `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, which refers to Supabase's new **publishable** key format.
-  > Both legacy **anon** keys and new **publishable** keys can be used with this variable name during the transition period. Supabase's dashboard may show `NEXT_PUBLIC_SUPABASE_ANON_KEY`; its value can be used in this example.
-  > See the [full announcement](https://github.com/orgs/supabase/discussions/29260) for more information.
+No `pk_test_` key is needed: Checkout is a redirect to Stripe's hosted page, so
+the publishable key is never used in the browser.
 
-  Both `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` can be found in [your Supabase project's API settings](https://supabase.com/dashboard/project/_?showConnect=true)
+## Run locally
 
-5. You can now run the Next.js local development server:
+```bash
+npm install
+# create .env.local with the variables above
+npm run dev          # http://localhost:3000, admin at /admin
+```
 
-   ```bash
-   npm run dev
-   ```
+A fresh database needs its schema created first; the order is in
+[the Stripe checkout spec, section 11 item 5](docs/superpowers/specs/2026-09-19-stripe-checkout-design.md).
+The first user created at `/admin` becomes the admin.
 
-   The starter kit should now be running on [localhost:3000](http://localhost:3000/).
+To test payments locally, forward Stripe events to the app. The `whsec_` the
+command prints is your local `STRIPE_WEBHOOK_SECRET`; the endpoint registered in
+the Stripe dashboard has a different secret.
 
-6. This template comes with the default shadcn/ui style initialized. If you instead want other ui.shadcn styles, delete `components.json` and [re-install shadcn/ui](https://ui.shadcn.com/docs/installation/next)
+```bash
+stripe listen --events checkout.session.completed --forward-to localhost:3000/api/stripe/webhook
+```
 
-> Check out [the docs for Local Development](https://supabase.com/docs/guides/getting-started/local-development) to also run Supabase locally.
+### Stripe test cards
 
-## Stripe Checkout (sandbox)
+Any future expiry date and any three-digit security code.
 
-Checkout uses Stripe's sandbox. Set three server-only variables in `.env.local` and in Vercel (including the build environment):
+| Card | Result |
+|---|---|
+| `4242 4242 4242 4242` | Payment succeeds |
+| `4000 0000 0000 0002` | Card declined |
 
-- `STRIPE_SECRET_KEY`: the sandbox secret key
-- `STRIPE_WEBHOOK_SECRET`: the signing secret of the webhook endpoint
-- `SITE_URL`: the public origin, e.g. `http://localhost:3000`
+## Tests
 
-Orders are created only by the signature-verified webhook. Locally, forward events with `stripe listen --events checkout.session.completed --forward-to localhost:3000/api/stripe/webhook`; the `whsec_` it prints is your local `STRIPE_WEBHOOK_SECRET`. A webhook endpoint registered in the Stripe dashboard has its own, different secret.
+```bash
+npm run test:e2e     # Playwright, desktop and mobile
+npm run lint
+```
 
-Before the first run against a database, apply `scripts/2026-09-19-create-orders-table.sql` (see spec section 11, item 5, for the fresh-database order).
+The suite covers the storefront, sold-out behaviour, Checkout starting with a
+server-side price, and the webhook (missing or wrong signature, paid event,
+duplicate and concurrent delivery, unpaid session, unrelated events). It runs
+against the database in `.env.local`, which is the same Supabase project as the
+live shop; its test orders use IDs starting `cs_test_e2e_`.
 
-## Feedback and issues
+## Deployment
 
-Please file feedback and issues over on the [Supabase GitHub org](https://github.com/supabase/supabase/issues/new/choose).
+Vercel project `online-shop-app`, connected to the author's GitHub repository
+`minhthudang-sys/online-shop-app`: a push or merge to `master` deploys
+production, and other branches and pull requests get preview deployments. The
+Turing College submission repository holds the same code.
+A Stripe sandbox webhook endpoint points at
+`https://online-shop-app-khaki.vercel.app/api/stripe/webhook` and is subscribed
+to `checkout.session.completed` only. Preview deployments do not receive
+webhooks, so a payment made on a preview never produces an order.
 
-## More Supabase examples
+## Known limitations
 
-- [Next.js Subscription Payments Starter](https://github.com/vercel/nextjs-subscription-payments)
-- [Cookie-based Auth and the Next.js 13 App Router (free course)](https://youtube.com/playlist?list=PL5S4mPUpp4OtMhpnp93EFSo42iQ40XjbF)
-- [Supabase Auth and the Next.js App Router](https://github.com/supabase/supabase/tree/master/examples/auth/nextjs)
+- The success page is deliberately neutral: it does not list what was bought,
+  because nothing on it can prove payment. The confirmation-page optional task
+  was not attempted.
+- One Supabase project serves both local work and the live shop.
+- Database schema changes were applied by hand-run SQL in `scripts/` rather than
+  Payload migrations.
+- The Supabase starter's `/auth/*` and `/protected` routes are unused leftovers.
+  The Payload admin is the only admin login.
+
+## Design notes
+
+Design specs and implementation plans are in
+[docs/superpowers](docs/superpowers).
