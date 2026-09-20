@@ -149,10 +149,11 @@ into a `<details>` menu (no JavaScript).
   panel right / ink-tint composition left; odd: inverted).
 - Dot navigator (fixed, left): one link per product, `href="#slug"`,
   `aria-label` = product name, `aria-current="true"` for the active panel.
-- No hash sync while scrolling. The dot links are native `href="#slug"`
-  anchors (instant jump, and they set the hash); `/shop#slug` deep links scroll
-  natively. A small client component only tracks the active dot with an
-  `IntersectionObserver`.
+- Hash sync: `ProductDots` mirrors the centred panel into the URL as `#slug`
+  with `history.replaceState` (never at scroll position 0, and never once a
+  link to another page is clicked or a form is submitted, see 7.3). The dot
+  links are native `href="#slug"` anchors and `/shop#slug` deep links scroll
+  natively.
 - Empty catalogue: the existing "No products are available right now" message
   in a single box.
 - Page has one visually-hidden `<h1>` ("Shop"); panel names are `<h2>`.
@@ -220,13 +221,16 @@ ink at 35% opacity (not black), staying inside the two-colour palette.
 active-dot tracking). `ProductDots` is the only client component on the
 redesigned pages.
 
-**Amendment (post-implementation):** scroll snapping and the on-scroll
-`history.replaceState` hash sync were removed. Proximity snap on 100dvh panels
-made wheel scrolling unusable, and the hash sync needed workarounds (a
-deep-link jump, a click-tracking flag and a Next-internal `replaceState`
-detail) that put the Buy Now redirect at risk. Global `scroll-behavior:
-smooth` was removed with them. The product `Process` value is shown once, in
-the tag box, not repeated as a stat.
+**Amendment (post-implementation):** scroll snapping and global
+`scroll-behavior: smooth` were removed (proximity snap on 100dvh panels made
+wheel scrolling unusable). The product `Process` value is shown once, in the
+tag box, not repeated as a stat.
+
+The on-scroll hash sync was removed and then restored so the product slug shows
+in the production URL. It writes with `history.replaceState(history.state, ...)`
+and stops as soon as the visitor is leaving: a late write overwrote pending link
+navigations, and during Buy Now's Server Action it could swallow the redirect to
+Stripe (Next patches `replaceState`). The Playwright tests cover both.
 
 ## 8. Motion, mobile, accessibility
 
