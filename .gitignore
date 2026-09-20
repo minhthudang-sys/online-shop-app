@@ -46,3 +46,9 @@ next-env.d.ts
 # worktrees
 .worktrees
 dev.log
+
+# claude code local settings
+.claude/settings.local.json
+
+# playwright mcp browser logs and snapshots
+.playwright-mcp/

@@ -5,7 +5,7 @@ import { newSessionId } from './helpers/stripe-events'
 // These tests create real Checkout Sessions in the Stripe sandbox, so they
 // need network access and the sandbox STRIPE_SECRET_KEY.
 const IN_STOCK = '/products/house-blend--drip-coffee' // $14.90
-const SOLD_OUT = '/products/testing-sold-out-product'
+const SOLD_OUT = '/products/ethiopia--coffee-beans'
 
 test('Buy Now on an in-stock product opens Stripe Checkout', async ({ page }) => {
   await page.goto(IN_STOCK)
@@ -39,7 +39,7 @@ test('a sold-out product cannot start Checkout even with the button re-enabled',
   // A disabled button is not a security control: strip it and submit anyway.
   await button.evaluate((el) => el.removeAttribute('disabled'))
   const actionResponse = page.waitForResponse(
-    (r) => r.request().method() === 'POST' && r.url().includes('testing-sold-out-product'),
+    (r) => r.request().method() === 'POST' && r.url().includes('ethiopia--coffee-beans'),
   )
   await button.click()
   const response = await actionResponse
@@ -48,9 +48,9 @@ test('a sold-out product cannot start Checkout even with the button re-enabled',
   // arrives, so assert on the action's own redirect header ("<url>;<type>")
   // rather than on the browser URL, which has not navigated yet.
   const redirectTarget = (response.headers()['x-action-redirect'] ?? '').split(';')[0]
-  expect(redirectTarget).toBe('/products/testing-sold-out-product')
+  expect(redirectTarget).toBe('/products/ethiopia--coffee-beans')
   expect(redirectTarget).not.toContain('stripe')
-  await expect(page).toHaveURL(/\/products\/testing-sold-out-product$/)
+  await expect(page).toHaveURL(/\/products\/ethiopia--coffee-beans$/)
 })
 
 test('the success page is neutral, reachable while logged out, and creates no order', async ({ page }) => {

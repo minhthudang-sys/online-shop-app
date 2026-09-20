@@ -17,8 +17,9 @@ export const config = {
      * - api (Payload REST/GraphQL API, has its own auth)
      * - products (public storefront product pages — no auth required)
      * - checkout (Stripe success page — public, no auth required)
+     * - shop, about (public storefront pages — no auth required)
      * Feel free to modify this pattern to include more paths.
      */
-    "/((?!_next/static|_next/image|favicon.ico|admin|api|products|checkout|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
+    "/((?!_next/static|_next/image|favicon.ico|admin|api|products|checkout|shop|about|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
   ],
 };
