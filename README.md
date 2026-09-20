@@ -6,17 +6,36 @@ sprint project **"Ship Your Own Online Shop"**.
 - **Live shop:** https://online-shop-app-khaki.vercel.app
 - **Admin panel:** https://online-shop-app-khaki.vercel.app/admin (an admin login for the reviewer is supplied with the submission notes, not in this repo)
 
-Customers browse a small catalogue and pay through Stripe's hosted Checkout.
-The owner manages the catalogue in a Payload CMS admin panel, and changes go
-live without touching code or redeploying. Payments run in **Stripe's sandbox
-only** (test keys): no real card is ever charged.
+**What it sells:** coffee for the TWOGATHER brand: a drip-bag coffee and
+whole-bean coffees (three products at the time of writing). Customers browse a small catalogue and pay through Stripe's
+hosted Checkout. The owner manages the catalogue in a Payload CMS admin panel,
+and changes go live without touching code or redeploying. Payments run in
+**Stripe's sandbox only** (test keys): no real card is ever charged.
+
+See [REFLECTION.md](REFLECTION.md) for the evidence screenshots in context and
+how the project was built.
+
+## How the owner edits content
+
+1. Open `/admin` and log in. The first user created on an empty database
+   becomes the admin.
+2. Open **Products**. Edit any field (name, price in cents, description,
+   origin, tasting notes, process, roast, image) and press **Save**. The change
+   shows on `/shop` and the product page straight away, with no redeploy.
+3. To add a product, use **Create New**, fill in the name, price, description
+   and upload a photo. To retire one, untick **In Stock**: the shop shows
+   *Sold out* and Checkout refuses it.
+4. **Orders** lists paid orders. It is read-only: orders appear only when
+   Stripe's verified webhook records them.
+
+Prices are stored in whole cents (`1490` is $14.90) and always in USD.
 
 ## Task requirements and where to verify them
 
 | Requirement | How it is met | Evidence |
 |---|---|---|
 | Shop described in CLAUDE.md | Top of [CLAUDE.md](CLAUDE.md), plus the rules it must keep satisfying | n/a |
-| Payload skills and Stripe plugin installed | Payload skills in `.claude/skills/payload` (locked in `skills-lock.json`); Stripe plugin `stripe@claude-plugins-official` enabled in Claude Code | n/a |
+| Payload skills and Stripe plugin installed | Payload skills in `.claude/skills/payload` (locked in `skills-lock.json`); Stripe plugin `stripe@claude-plugins-official` enabled in Claude Code. Both were installed on 16 Sep, before the first Payload code (18 Sep) and Stripe code (19 Sep) | n/a |
 | Owner-editable catalogue | Payload `products` collection: name, price, description, uploaded image (plus origin, tasting notes, process, roast, stock status). Public read; only a logged-in admin can create, edit or delete | [admin edit](docs/evidence/1_CMS-edit-admin-view.png), [before](docs/evidence/1_CMS-edit-product-page-before.png), [after](docs/evidence/1_CMS-edit-product-page-after.png) |
 | Stripe Checkout, success and decline tested | Hosted Checkout in the sandbox. `4242 4242 4242 4242` completes; `4000 0000 0000 0002` is declined by Stripe and creates no order | [success card](docs/evidence/2_Stripe-checkout-sucess-card-details.png), [thank-you page](docs/evidence/2_Stripe-checkout-sucess-thank-you-page.png), [decline](docs/evidence/2_Stripe-checkout-decline.png) |
 | Paid only on a verified webhook | The order is created by `/api/stripe/webhook` after the Stripe signature is verified. The success page is static and never claims payment | [order in admin](docs/evidence/2_Stripe-checkout-sucess-order-admin-view.png), [Stripe delivery, 200](docs/evidence/4_Stripe-webhook-delivery-200.png) |
@@ -70,17 +89,18 @@ Checkout (sandbox), Tailwind CSS, Playwright tests, deployed on Vercel.
 ## Environment variables
 
 Names only. Never commit values. Set them in `.env.local` locally and in Vercel
-(Production; the Stripe variables must also exist at build time).
+(Production; the Stripe variables must also exist at build time, because the
+build imports the Stripe client).
 
-| Variable | Purpose |
-|---|---|
-| `DATABASE_URL` | Supabase Postgres connection string used by Payload |
-| `PAYLOAD_SECRET` | Payload's signing secret |
-| `STRIPE_SECRET_KEY` | Stripe sandbox secret key (`sk_test_…`) |
-| `STRIPE_WEBHOOK_SECRET` | Signing secret (`whsec_…`) of the webhook endpoint |
-| `SITE_URL` | Public origin, no trailing slash, used for Checkout redirect URLs |
-| `BLOB_READ_WRITE_TOKEN` | Vercel Blob token for image uploads |
-| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Used only by the starter's session proxy |
+| Variable | Purpose | Where the value comes from |
+|---|---|---|
+| `DATABASE_URL` | Postgres connection string used by Payload | Supabase dashboard → your project → **Connect** → direct or session-pooler connection string |
+| `PAYLOAD_SECRET` | Payload's signing secret | Generate any long random string, e.g. `openssl rand -hex 32` |
+| `STRIPE_SECRET_KEY` | Stripe sandbox secret key (`sk_test_…`) | Stripe dashboard, in your **sandbox** → Developers → API keys |
+| `STRIPE_WEBHOOK_SECRET` | Signing secret (`whsec_…`) of the webhook endpoint | Locally: printed by `stripe listen` (below). Production: the endpoint's signing secret in the Stripe sandbox (Workbench → Webhooks) |
+| `SITE_URL` | Public origin, no trailing slash, used for Checkout redirect URLs | `http://localhost:3000` locally; the live shop URL in Vercel |
+| `BLOB_READ_WRITE_TOKEN` | Vercel Blob token for image uploads | Vercel dashboard → Storage → your Blob store (created there and connected to the project) |
+| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Used only by the starter's session proxy | Supabase dashboard → Project Settings → API |
 
 No `pk_test_` key is needed: Checkout is a redirect to Stripe's hosted page, so
 the publishable key is never used in the browser.
@@ -129,9 +149,10 @@ live shop; its test orders use IDs starting `cs_test_e2e_`.
 
 ## Deployment
 
-Vercel project `online-shop-app`, connected to this GitHub repository: a push
-or merge to `master` deploys production, and other branches and pull requests
-get preview deployments.
+Vercel project `online-shop-app`, connected to the author's GitHub repository
+`minhthudang-sys/online-shop-app`: a push or merge to `master` deploys
+production, and other branches and pull requests get preview deployments. The
+Turing College submission repository holds the same code.
 A Stripe sandbox webhook endpoint points at
 `https://online-shop-app-khaki.vercel.app/api/stripe/webhook` and is subscribed
 to `checkout.session.completed` only. Preview deployments do not receive
